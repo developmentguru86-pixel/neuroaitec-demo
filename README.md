@@ -1,2 +1,2 @@
-# neuroguard-demo
+# Cerevigil demo
 ICU Monitoring

@@ -1,2 +1,2 @@
-# Cerevigil demo
+# NeuroGPT demo
 ICU Monitoring

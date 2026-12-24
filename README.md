@@ -1,2 +1,2 @@
-# NeuroGPT demo
+# NeuroAITec demo
 ICU Monitoring

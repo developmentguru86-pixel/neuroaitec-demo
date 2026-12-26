@@ -127,7 +127,7 @@ const saved=store.get();if(saved){limit=saved.limit;saved.p.forEach(([l,a],i)=>{
 const link=(k,t)=>`<a href="#${k}" style="color:var(--acc)">${t}</a>`;
 const table=(h,r)=>`<div class="panel scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
 const slope=p=>(p.h.at(-1).icp-p.h.at(-10).icp)/9;
-const eta=p=>p.icp>limit?"above threshold now":slope(p)>.05&&(limit-p.icp)/slope(p)<=240?`about ${Math.ceil((limit-p.icp)/slope(p))} min`:"no crossing seen";
+const eta=p=>Math.round(p.icp)>limit?"above threshold now":slope(p)>.05&&(limit+.5-p.icp)/slope(p)<=240?`about ${Math.ceil((limit+.5-p.icp)/slope(p))} min`:"no crossing seen";
 const ranked=()=>[...P].sort((a,b)=>risk(b)-risk(a));
 const care=r=>r>=2000?"Continuous review, senior physician informed":r>=1000?"Closer observation, review each hour":"Routine monitoring";
 Object.assign(views,{
@@ -203,7 +203,7 @@ const col=document.createElement("div");col.style.minWidth="0";$("view").before(
 const steps=`<div class="grid steps">${[["1","Sensors measure","Pressure in the head and blood pressure are read all the time."],["2","Software checks","It looks for values that are high or moving the wrong way."],["3","Team is warned","Tap a patient to see what is happening and write down what was done."]].map(([n,h,t])=>`<div class="panel"><b class="num">${n}</b><h3>${h}</h3>${t}</div>`).join("")}</div>`;
 let histOpen=false;
 document.addEventListener("toggle",e=>{if(e.target.id=="hist")histOpen=e.target.open},true);
-const why=p=>{const r=[];if(p.icp>limit)r.push("Pressure inside the head is too high.");else if(p.icp>20)r.push("Pressure inside the head is close to the limit.");if(cpp(p)<60)r.push("The brain may be getting too little blood.");return r.join(" ")||"Values are in the expected range."};
+const why=p=>{const r=[],v=Math.round(p.icp);if(v>limit)r.push("Pressure inside the head is too high.");else if(v>20)r.push("Pressure inside the head is close to the limit.");if(cpp(p)<60)r.push("The brain may be getting too little blood.");return r.join(" ")||"Values are in the expected range."};
 const level=p=>cls(risk(p));
 const LV={bad:["Act now","Check the patient and call the doctor."],warn:["Watch closely","Look again soon."],ok:["Stable","Nothing to do right now."]};
 views.alerts=()=>`<h3>Your patients, most urgent first</h3><div class="grid">${[...P].sort((a,b)=>"bad warn ok".indexOf(level(a))-"bad warn ok".indexOf(level(b))||risk(b)-risk(a)).map(p=>{const l=level(p);return `<button class="card ${l}" data-p="${p.id}" id="card${p.id}"><span class="tag ${l}">${LV[l][0]}</span><b>Bed ${p.bed.slice(-2)} · ${p.name}</b><span>${why(p)}</span><span class="mute">${LV[l][1]}</span><span class="nums">Head pressure <b>${Math.round(p.icp)}</b> · Blood supply (CPP) <b>${cpp(p)}</b></span><span class="go">Open patient →</span></button>`}).join("")}</div><h3>How it works</h3>${steps}
